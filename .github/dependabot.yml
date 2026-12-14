@@ -1,0 +1,25 @@
+version: 2
+
+updates:
+    # GitHub Actions and composite action dependencies.
+    - package-ecosystem: github-actions
+      directories:
+          - /
+          - /.github/actions/*
+      schedule:
+          interval: daily
+      cooldown:
+          default-days: 7
+      commit-message:
+          prefix: ci
+      open-pull-requests-limit: 10
+
+    # npm dependencies for the Node.js composite action.
+    - package-ecosystem: npm
+      directory: /.github/actions/setup-node
+      schedule:
+          interval: daily
+      cooldown:
+          default-days: 7
+      commit-message:
+          prefix: ci

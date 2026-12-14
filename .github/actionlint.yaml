@@ -1,0 +1,6 @@
+paths:
+    .github/workflows/validate.yml:
+        ignore:
+            # Temporary workaround for same-repository action references.
+            # https://github.com/rhysd/actionlint/issues/760
+            - '^specifying action "\$/'
