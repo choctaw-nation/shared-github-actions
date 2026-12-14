@@ -2,9 +2,12 @@ name: Setup Node.js
 description: Configure Node.js and npm, cache packages, and install dependencies.
 
 inputs:
+    node-version:
+        description: Node.js version to install.
+        default: '26'
+
     cache:
         description: Enable npm dependency caching.
-        required: false
         default: 'true'
 
 runs:
@@ -14,7 +17,7 @@ runs:
         - name: Setup Node.js
           uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
           with:
-              node-version: 26
+              node-version: ${{ inputs.node-version }}
               package-manager-cache: false
               cache: ${{ inputs.cache == 'true' && hashFiles('package-lock.json') != '' && 'npm' || '' }}
 

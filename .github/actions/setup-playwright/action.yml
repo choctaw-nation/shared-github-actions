@@ -1,0 +1,10 @@
+name: Setup Playwright
+description: Install Playwright browsers and required system dependencies.
+
+runs:
+    using: composite
+
+    steps:
+        - name: Install Playwright browsers
+          shell: bash
+          run: ./node_modules/.bin/playwright install --with-deps

@@ -8,7 +8,7 @@ on:
         type: string
         description: The version of PHP to install.
         required: false
-        default: "latest"
+        default: "8.4"
 
       working_directory:
         type: string
@@ -28,6 +28,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       # Skip validation if Composer is not configured.
@@ -36,44 +37,47 @@ jobs:
         working-directory: ${{ inputs.working_directory }}
         run: |
           if [ ! -f composer.json ]; then
-              echo "composer.json not found. Skipping Composer install."
+              echo "composer.json not found. Skipping validation."
               echo "skip_composer=true" >> "$GITHUB_OUTPUT"
           else
               echo "skip_composer=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Only run validation when PHP files have changed.
+      # Detect PHP changes within the configured working directory.
       - name: Check for PHP file changes
         id: check-php-files
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           WORKING_DIRECTORY: ${{ inputs.working_directory }}
         run: |
-          if [[ -z "$BASE_REF" || -z "$HEAD_REF" ]]; then
-              echo "No pull request branches available."
-              echo "changed_files=false" >> "$GITHUB_OUTPUT"
+          # Run validation unconditionally outside pull requests.
+          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
+              echo "No pull request context. Running PHPCS."
+              echo "changed_files=true" >> "$GITHUB_OUTPUT"
               exit 0
           fi
 
-          git -c credential.helper= \
-              -c 'credential.helper=!gh auth git-credential' \
-              fetch origin \
-              "refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF" \
-              "refs/heads/$HEAD_REF:refs/remotes/origin/$HEAD_REF"
+          CHANGED_FILES=$(mktemp)
+          trap 'rm -f "$CHANGED_FILES"' EXIT
 
-          CHANGED_FILES=$(git diff --name-only \
-              "refs/remotes/origin/$BASE_REF" \
-              "refs/remotes/origin/$HEAD_REF" \
-              -- "$WORKING_DIRECTORY")
+          git --literal-pathspecs diff \
+              --name-only -z \
+              "$BASE_SHA" "$HEAD_SHA" \
+              -- "$WORKING_DIRECTORY" > "$CHANGED_FILES"
 
-          if grep -q '\.php$' <<< "$CHANGED_FILES"; then
-              echo "PHP files changed"
+          if grep -zE '\.php$' "$CHANGED_FILES" > /dev/null; then
+              echo "PHP files changed."
               echo "changed_files=true" >> "$GITHUB_OUTPUT"
           else
-              echo "No PHP files changed"
+              GREP_STATUS=$?
+
+              if [[ "$GREP_STATUS" -ne 1 ]]; then
+                  exit "$GREP_STATUS"
+              fi
+
+              echo "No PHP files changed."
               echo "changed_files=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -104,8 +108,8 @@ jobs:
         run: composer phpcs
         working-directory: ${{ inputs.working_directory }}
 
-      # Annotate the pull request with remaining violations.
+      # Annotate remaining violations.
       - name: Show PHPCS results in PR
-        if: ${{ always() && steps.phpcs.outcome == 'failure' }}
+        if: ${{ !cancelled() && steps.phpcs.outcome == 'failure' }}
         working-directory: ${{ inputs.working_directory }}
         run: cs2pr ./phpcs-report.xml

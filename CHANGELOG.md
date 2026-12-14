@@ -6,33 +6,69 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
 ### Added
 
-- Reusable Node.js and PHP composite actions to centralize runtime configuration, dependency installation, and caching.
+- Reusable Node.js, PHP, and Playwright composite actions to centralize runtime configuration, dependency installation, and caching.
 - Dependabot configuration for GitHub Actions and npm dependencies, with a seven-day update cooldown.
 - Local workflow validation using actionlint, ShellCheck, and zizmor.
+- Automated workflow linting and security auditing through GitHub Actions.
+- ShellCheck validation of inline shell scripts within composite actions.
 - Lockfile-managed npm installation for reproducible CI environments.
+- Configurable PHP version matrix with opt-in forward compatibility testing.
+- MySQL service health checks for PHPUnit tests.
+- Deployment concurrency controls grouped by destination.
+- Optional base commit SHA for manual repository validation.
 
 ### Changed
 
-- Standardized JavaScript workflows on Node.js 26 and npm 12.
-- Updated PHP coding standards and repository validation workflows to use shared composite actions.
-- Pinned checkout and shared setup action dependencies to full commit SHAs.
+- Standardized shared JavaScript tooling on Node.js 26 and npm 12.
+- Standardized PHPCS and PHPUnit testing on PHP 8.4, with optional PHP 8.5 compatibility testing.
+- Updated validation, testing, and deployment workflows to use shared composite actions.
 - Adopted GitHub's self-repository (`$/`) syntax for shared action and workflow references.
-- Consolidated PHPCS branch fetching into a single Git operation.
+- Replaced mutable branch references with commit SHA comparisons for changed-file detection.
+- Replaced third-party GitHub release publishing with the native GitHub CLI.
+- Standardized PHPUnit coverage generation on the baseline PHP version.
+- Replaced Playwright's `node_modules` cache with npm dependency caching.
+- Standardized the PHPUnit database service on MySQL 8.4 LTS.
+- Improved build artifact handling and validation across deployment workflows.
+
+### Deprecated
+
+- `lint-if-changed.yml` in favor of `validate.yml`. Existing consumers remain supported during the migration period, with deprecation warnings emitted during workflow execution.
+
+### Removed
+
+- Redundant npm dependency installation steps in repository validation.
+- Playwright browser binary caching.
+- Manual Composer installation from the PHPUnit workflow.
+- Authenticated Git fetch operations used for changed-file detection.
+- Redundant test failure propagation and coverage directory copying steps.
 
 ### Fixed
 
 - Unquoted shell variables that could cause unintended word splitting and globbing.
-- PHPCS script injection vulnerabilities caused by direct expression interpolation.
-- PHPCS Git error handling to prevent silently skipped validation.
+- Incorrect handling of Git failures during changed-file detection.
+- Changed-file detection for fork-based pull requests and unusual filenames.
+- Validation and linting behavior when running outside a pull request.
+- Composer dependency installation occurring before the target PHP version was configured.
+- Playwright system dependencies being skipped when cached browser binaries were restored.
+- Release tag validation to prevent publishing artifacts against an unrelated commit.
+- Missing comparison commit handling during development and release validation.
 
 ### Security
 
-- Restricted PHPCS workflow permissions to read-only repository access.
-- Disabled persistent Git credentials in PHPCS and repository validation workflows.
-- Scoped PHPCS Git authentication to the change detection step.
+- Pinned external GitHub Actions dependencies to full commit SHAs.
+- Pinned the MySQL service image to an immutable SHA-256 digest.
+- Restricted workflow permissions according to the principle of least privilege.
+- Scoped repository write permissions to release and coverage publishing jobs.
+- Disabled persistent Git credentials during checkout.
+- Eliminated unsafe expression interpolation in shell scripts, except for explicitly supported trusted legacy commands.
+- Restricted Playwright authentication secrets to the test execution step.
 - Disabled npm lifecycle scripts during installation of the shared npm runtime.
+- Verified actionlint executable integrity using SHA-256 checksums.
+- Prohibited direct GitHub expression interpolation in composite action shell scripts.
 
 ## [1.8.0] - 2026-04-10
 
