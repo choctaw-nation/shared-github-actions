@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Repository Validation
+
+on:
+    workflow_call:
+        inputs:
+            is_release_target:
+                type: boolean
+                required: true
+            php_working_directory:
+                type: string
+                default: "."
+
+permissions:
+    contents: read
+
+env:
+    HUSKY: 0
+    BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    IS_RELEASE_TARGET: ${{ inputs.is_release_target }}
+
+jobs:
+    validate:
+        name: Validate
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Setup Node.js
+              uses: $/.github/actions/setup-node
+
+            - name: Install dependencies
+              run: |
+                  if [ -f package-lock.json ]; then
+                    npm ci
+                  elif [ "$GITHUB_REPOSITORY" = "choctaw-nation/cno-template-theme" ]; then
+                    npm install --package-lock=false
+                  else
+                    echo "::error::Missing package-lock.json"
+                    exit 1
+                  fi
+
+            - name: Validate file lengths
+              run: npm run check:file-length
+
+            - name: Validate version consistency
+              run: npm run check:version
+
+            - name: Validate development changelog
+              if: env.IS_RELEASE_TARGET == 'false'
+              run: npm run check:changelog:changes -- "$BASE_SHA"
+
+            - name: ESLint
+              run: npm run lint:js
+
+            - name: Stylelint
+              run: npm run lint:css
+
+            - name: TypeScript
+              run: npm run typecheck
+
+            - name: Build
+              run: npm run build
+
+    release:
+        name: Release Readiness
+        runs-on: ubuntu-latest
+        if: inputs.is_release_target
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Setup Node.js
+              uses: $/.github/actions/setup-node
+
+            - name: Install dependencies
+              run: |
+                  if [ -f package-lock.json ]; then
+                    npm ci
+                  elif [ "$GITHUB_REPOSITORY" = "choctaw-nation/cno-template-theme" ]; then
+                    npm install --package-lock=false
+                  else
+                    echo "::error::Missing package-lock.json"
+                    exit 1
+                  fi
+
+            - name: Validate release version increment
+              run: npm run check:version:increment -- "$BASE_SHA"
+
+            - name: Validate release changelog
+              run: npm run check:changelog:changes -- "$BASE_SHA" --release
+
+    phpcs:
+        name: PHP Coding Standards
+        uses: ./.github/workflows/phpcs.yml
+        with:
+            working_directory: ${{ inputs.php_working_directory }}
+
+    quality-gate:
+        name: Quality Gate
+        needs: [validate, phpcs, release]
+        runs-on: ubuntu-latest
+        if: always()
+
+        steps:
+            - name: Verify validation results
+              env:
+                  VALIDATE_RESULT: ${{ needs.validate.result }}
+                  PHPCS_RESULT: ${{ needs.phpcs.result }}
+                  RELEASE_RESULT: ${{ needs.release.result }}
+              run: |
+                  test "$VALIDATE_RESULT" = "success"
+                  test "$PHPCS_RESULT" = "success"
+
+                  if [ "$IS_RELEASE_TARGET" = "true" ]; then
+                    test "$RELEASE_RESULT" = "success"
+                  else
+                    test "$RELEASE_RESULT" = "skipped"
+                  fi
