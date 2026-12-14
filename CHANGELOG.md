@@ -8,15 +8,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `validate` action for new repo management
+- Reusable Node.js and PHP composite actions to centralize runtime configuration, dependency installation, and caching.
+- Dependabot configuration for GitHub Actions and npm dependencies, with a seven-day update cooldown.
+- Local workflow validation using actionlint, ShellCheck, and zizmor.
+- Lockfile-managed npm installation for reproducible CI environments.
 
 ### Changed
 
-- Changelog conforms to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+- Standardized JavaScript workflows on Node.js 26 and npm 12.
+- Updated PHP coding standards and repository validation workflows to use shared composite actions.
+- Pinned checkout and shared setup action dependencies to full commit SHAs.
+- Adopted GitHub's self-repository (`$/`) syntax for shared action and workflow references.
+- Consolidated PHPCS branch fetching into a single Git operation.
+
+### Fixed
+
+- Unquoted shell variables that could cause unintended word splitting and globbing.
+- PHPCS script injection vulnerabilities caused by direct expression interpolation.
+- PHPCS Git error handling to prevent silently skipped validation.
 
 ### Security
 
-- `actions/checkout` uses SHA to pin version (GitHub recommends full-length SHA pinning to mitigate supply chain attacks.)
+- Restricted PHPCS workflow permissions to read-only repository access.
+- Disabled persistent Git credentials in PHPCS and repository validation workflows.
+- Scoped PHPCS Git authentication to the change detection step.
+- Disabled npm lifecycle scripts during installation of the shared npm runtime.
 
 ## [1.8.0] - 2026-04-10
 

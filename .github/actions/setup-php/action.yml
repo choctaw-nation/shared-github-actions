@@ -1,0 +1,66 @@
+name: Setup PHP
+description: Configure PHP, Composer, and install dependencies.
+
+inputs:
+    php-version:
+        description: PHP version to install.
+        required: true
+
+    working-directory:
+        description: Directory containing composer.json.
+        default: '.'
+
+    coverage:
+        description: PHP code coverage driver.
+        default: none
+
+    extensions:
+        description: Additional PHP extensions.
+        default: ''
+
+    ini-values:
+        description: Additional PHP configuration.
+        default: ''
+
+    tools:
+        description: PHP tools to install.
+        default: composer:v2
+
+    production:
+        description: Install production dependencies only.
+        default: 'false'
+
+    cache:
+        description: Enable Composer dependency caching.
+        default: 'true'
+
+    require-lock-file:
+        description: Require an existing composer.lock file.
+        default: 'true'
+
+    custom-cache-suffix:
+        description: Additional suffix for the Composer cache key.
+        default: ''
+
+runs:
+    using: composite
+
+    steps:
+        - name: Setup PHP
+          uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+          with:
+              php-version: ${{ inputs.php-version }}
+              coverage: ${{ inputs.coverage }}
+              extensions: ${{ inputs.extensions }}
+              ini-values: ${{ inputs.ini-values }}
+              tools: ${{ inputs.tools }}
+
+        - name: Install Composer dependencies
+          uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+          with:
+              working-directory: ${{ inputs.working-directory }}
+              dependency-versions: locked
+              require-lock-file: ${{ inputs.require-lock-file }}
+              custom-cache-suffix: ${{ inputs.custom-cache-suffix }}
+              ignore-cache: ${{ inputs.cache == 'false' }}
+              composer-options: ${{ inputs.production == 'true' && '--prefer-dist --no-dev --optimize-autoloader' || '--prefer-dist' }}

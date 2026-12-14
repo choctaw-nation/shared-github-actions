@@ -101,7 +101,7 @@ jobs:
 
   phpcs:
     name: PHP Coding Standards
-    uses: ./.github/workflows/phpcs.yml
+    uses: $/.github/workflows/phpcs.yml
     with:
       working_directory: ${{ inputs.php_working_directory }}
 

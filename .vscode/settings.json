@@ -11,7 +11,10 @@
 		},
 		"editor.tabSize": 2,
 		"editor.useTabStops": true,
-		"prettier.useTabs": false
+		"prettier.useTabs": false,
+		"editor.codeActionsOnSave": {
+			"source.fixAll.shellcheck": "explicit"
+		}
 	},
 	"cSpell.words": [
 		"azvr",

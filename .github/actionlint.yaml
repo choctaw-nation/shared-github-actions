@@ -1,6 +1,7 @@
 paths:
-    .github/workflows/validate.yml:
+    .github/workflows/**/*.{yaml,yml}:
         ignore:
-            # Temporary workaround for same-repository action references.
-            # https://github.com/rhysd/actionlint/issues/760
-            - '^specifying action "\$/'
+            # Temporary compatibility with GitHub's self-repository syntax.
+            # https://github.com/rhysd/actionlint/issues/711
+            - 'specifying action "\$/.+" in invalid format because ref is missing'
+            - 'reusable workflow call "\$/.+" at "uses" is not following the format'
