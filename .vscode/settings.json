@@ -1,6 +1,18 @@
 {
 	"prettier.enable": true,
-	"yaml.format.enable": true,
+	"[yaml]": {
+		"editor.autoIndent": "advanced",
+		"editor.detectIndentation": true,
+		"editor.indentSize": "tabSize",
+		"editor.quickSuggestions": {
+			"comments": false,
+			"other": true,
+			"strings": true
+		},
+		"editor.tabSize": 2,
+		"editor.useTabStops": true,
+		"prettier.useTabs": false
+	},
 	"cSpell.words": [
 		"azvr",
 		"inplace",
