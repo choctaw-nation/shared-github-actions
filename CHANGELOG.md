@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-16
+
+### Changed
+
+- Updated WP Engine deploy to v4 (`wpengine/github-action-wpe-site-deploy@9192d288134986f65e5b13c49d41fdaf7f30e56d # v4.0.0`)
+
 ## [2.0.1] - 2026-12-14
 
 ### Fixed

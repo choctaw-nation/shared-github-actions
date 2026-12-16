@@ -106,7 +106,7 @@ jobs:
           cache: false
 
       - name: Deploy to WP Engine
-        uses: wpengine/github-action-wpe-site-deploy@7bdbfb62eb657ae92afb91cb889d9c3fb36ef6c0 # v3.2.9
+        uses: wpengine/github-action-wpe-site-deploy@9192d288134986f65e5b13c49d41fdaf7f30e56d # v4.0.0
         with:
           SRC_PATH: wp-content/themes/${{ inputs.theme_name }}/
           REMOTE_PATH: wp-content/themes/${{ inputs.theme_name }}/
