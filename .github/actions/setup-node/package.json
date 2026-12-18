@@ -1,0 +1,7 @@
+{
+	"name": "shared-setup-node",
+	"private": true,
+	"dependencies": {
+		"npm": "12.2.3"
+	}
+}
