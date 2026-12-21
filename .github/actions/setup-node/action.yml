@@ -1,0 +1,44 @@
+name: Setup Node.js
+description: Configure Node.js and npm, cache packages, and install dependencies.
+
+inputs:
+    node-version:
+        description: Node.js version to install.
+        default: '26'
+
+    cache:
+        description: Enable npm dependency caching.
+        default: 'true'
+
+runs:
+    using: composite
+
+    steps:
+        - name: Setup Node.js
+          uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          with:
+              node-version: ${{ inputs.node-version }}
+              package-manager-cache: false
+              cache: ${{ inputs.cache == 'true' && hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+        - name: Setup npm
+          shell: bash
+          working-directory: ${{ github.action_path }}
+          run:
+              | # zizmor: ignore[github-env] Expose the lockfile-managed npm executable.
+              npm ci --ignore-scripts --prefer-offline
+              printf '%s\n' "$GITHUB_ACTION_PATH/node_modules/.bin" >> "$GITHUB_PATH"
+
+        - name: Install dependencies
+          shell: bash
+          env:
+              HUSKY: 0
+          run: |
+              if [ -f package-lock.json ]; then
+                  npm ci --prefer-offline
+              elif [ "$GITHUB_REPOSITORY" = "choctaw-nation/cno-template-theme" ]; then
+                  npm install --package-lock=false
+              else
+                  echo "::error::Missing package-lock.json"
+                  exit 1
+              fi
